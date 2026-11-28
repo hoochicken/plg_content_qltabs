@@ -17,8 +17,8 @@ return RectorConfig::configure()
         rectorPreset: true
     )
     ->withPaths([
-        __DIR__ . '/qltabs.php',
-        __DIR__ . '/php',
+        __DIR__ . '/src',
+        __DIR__ . '/services',
         __DIR__ . '/tmpl',
     ])// ->withPreparedSets(deadCode: true)
-    ;
+;

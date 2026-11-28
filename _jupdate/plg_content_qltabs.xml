@@ -5,11 +5,11 @@
 		<type>plugin</type>
 		<folder>content</folder>
 		<element>qltabs</element>
-		<version>4.4.5</version>
-		<description>Content plugin for parsing text as markdown</description>
+		<version>5.0.0</version>
+		<description>qltabs - Bootstrap 5 tabs and accordions in articles</description>
 		<infourl title="ql.de - Blackforest Software">https://ql.de</infourl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/hoochicken/plg_content_qltabs/archive/refs/tags/v4.4.5.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/hoochicken/plg_content_qltabs/archive/refs/tags/v5.0.0.zip</downloadurl>
 		</downloads>
 		<tags>
 			<tag>stable</tag>
@@ -17,6 +17,6 @@
 		<maintainer>Dr. Mareike Riegel</maintainer>
 		<maintainerurl>http://ql.de</maintainerurl>
 		<section>Updates</section>
-		<targetplatform name="joomla" version="4.[0123456789]"/>
+		<targetplatform name="joomla" version="6\..*"/>
 	 </update>
  </updates>

@@ -2,358 +2,89 @@
 <extension type="plugin" group="content" method="upgrade">
     <name>PLG_CONTENT_QLTABS</name>
     <author>Mareike Riegel</author>
-    <creationDate>2026-10-23</creationDate>
+    <creationDate>2026-11-28</creationDate>
     <copyright>Copyright (C) 2026 ql.de All rights reserved.</copyright>
     <authorEmail>mareike.riegel@ql.de</authorEmail>
-    <authorUrl>http://ql.de/</authorUrl>
-    <version>4.4.5</version>
+    <authorUrl>https://www.ql.de/</authorUrl>
     <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <version>5.0.0</version>
     <description>PLG_CONTENT_QLTABS_DESCRIPTION</description>
+    <namespace path="src">Hoochicken\Plugin\Content\Qltabs</namespace>
     <files>
-        <filename plugin="qltabs">qltabs.php</filename>
-        <filename plugin="qltabs">index.html</filename>
-        <filename plugin="qltabs">license.txt</filename>
-        <folder plugin="qltabs">css</folder>
-        <folder plugin="qltabs">tmpl</folder>
-        <folder plugin="qltabs">js</folder>
-        <folder plugin="qltabs">language</folder>
-        <folder plugin="qltabs">php</folder>
-        <folder plugin="qltabs">_jupdate</folder>
+        <folder plugin="qltabs">services</folder>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+        <folder>language</folder>
     </files>
-    <languages>
-        <language tag="en-GB">language/en-GB/en-GB.plg_content_qltabs.ini</language>
-        <language tag="en-GB">language/en-GB/en-GB.plg_content_qltabs.sys.ini</language>
-    </languages>
     <media folder="media" destination="plg_content_qltabs">
         <folder>css</folder>
         <folder>js</folder>
     </media>
+    <languages>
+        <language tag="en-GB">language/en-GB/plg_content_qltabs.ini</language>
+        <language tag="en-GB">language/en-GB/plg_content_qltabs.sys.ini</language>
+        <language tag="de-DE">language/de-DE/plg_content_qltabs.ini</language>
+        <language tag="de-DE">language/de-DE/plg_content_qltabs.sys.ini</language>
+    </languages>
     <updateservers>
         <server type="extension" priority="1" name="qltabs - Updates">https://raw.githubusercontent.com/hoochicken/plg_content_qltabs/master/_jupdate/plg_content_qltabs.xml</server>
     </updateservers>
     <config>
         <fields name="params">
             <fieldset name="basic">
-                <field name="qltabsjsactive" type="radio"
-                       class="btn-group"
-                       default="1"
-                       description="PLG_CONTENT_QLTABS_QLTABSJSACTIVE_DESC"
-                       label="PLG_CONTENT_QLTABS_QLTABSJSACTIVE_LABEL"
-                        >
-                    <option value="1">PLG_CONTENT_QLTABS_WHENNEEDED</option>
-                    <option value="2">PLG_CONTENT_QLTABS_ALWAYS</option>
-                </field>
-                 <field name="jquery" type="radio"
-                       class="btn-group"
-                       default="0"
-                       description="PLG_CONTENT_QLTABS_JQUERY_DESC"
-                       label="PLG_CONTENT_QLTABS_JQUERY_LABEL"
-                        >
-                    <option value="1">JYES</option>
-                    <option value="0">JNO</option>
-                </field>
-                 <field name="uniqueId" type="radio"
-                       class="btn-group"
-                       default="0"
-                       description="PLG_CONTENT_QLTABS_UNIQUEID_DESC"
-                       label="PLG_CONTENT_QLTABS_UNIQUEID_LABEL"
-                        >
-                    <option value="1">JYES</option>
-                    <option value="0">JNO</option>
-                </field>
-                <field name="defaultType" type="radio"
-                       class="btn-group"
-                       default="horizontal"
-                       description="PLG_CONTENT_QLTABS_DEFAULTTYPE_DESC"
-                       label="PLG_CONTENT_QLTABS_DEFAULTTYPE_LABEL"
-                        >
+                <field name="usageNote" type="note" label="PLG_CONTENT_QLTABS_USAGE_LABEL" description="PLG_CONTENT_QLTABS_USAGE_DESC"/>
+                <field name="defaultType" label="PLG_CONTENT_QLTABS_DEFAULTTYPE_LABEL" description="PLG_CONTENT_QLTABS_DEFAULTTYPE_DESC" type="list" default="horizontal" validate="options">
                     <option value="horizontal">PLG_CONTENT_QLTABS_HORIZONTAL</option>
                     <option value="vertical">PLG_CONTENT_QLTABS_VERTICAL</option>
-                    <option value="accordeon">PLG_CONTENT_QLTABS_ACCORDEON</option>
+                    <option value="accordion">PLG_CONTENT_QLTABS_ACCORDION</option>
+                </field>
+                <field name="navStyle" label="PLG_CONTENT_QLTABS_NAVSTYLE_LABEL" description="PLG_CONTENT_QLTABS_NAVSTYLE_DESC" type="list" default="tabs" validate="options">
+                    <option value="tabs">PLG_CONTENT_QLTABS_NAVSTYLE_TABS</option>
+                    <option value="pills">PLG_CONTENT_QLTABS_NAVSTYLE_PILLS</option>
+                    <option value="underline">PLG_CONTENT_QLTABS_NAVSTYLE_UNDERLINE</option>
+                </field>
+                <field name="fade" label="PLG_CONTENT_QLTABS_FADE_LABEL" description="PLG_CONTENT_QLTABS_FADE_DESC" type="radio" layout="joomla.form.field.radio.switcher" default="1">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="verticalWidthbuttons" label="PLG_CONTENT_QLTABS_WIDTHBUTTONS_LABEL" description="PLG_CONTENT_QLTABS_WIDTHBUTTONS_DESC" type="number" default="25" min="10" max="75" step="1" filter="integer"/>
+                <field type="spacer" name="spacerAccordion" label="PLG_CONTENT_QLTABS_SPACER_ACCORDION"/>
+                <field name="accordeonSingleton" label="PLG_CONTENT_QLTABS_ACCORDIONSINGLETON_LABEL" description="PLG_CONTENT_QLTABS_ACCORDIONSINGLETON_DESC" type="radio" layout="joomla.form.field.radio.switcher" default="0">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="accordionOpenFirst" label="PLG_CONTENT_QLTABS_ACCORDIONOPENFIRST_LABEL" description="PLG_CONTENT_QLTABS_ACCORDIONOPENFIRST_DESC" type="radio" layout="joomla.form.field.radio.switcher" default="0">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="accordionHeading" label="PLG_CONTENT_QLTABS_ACCORDIONHEADING_LABEL" description="PLG_CONTENT_QLTABS_ACCORDIONHEADING_DESC" type="list" default="h3" validate="options">
+                    <option value="h2">h2</option>
+                    <option value="h3">h3</option>
+                    <option value="h4">h4</option>
+                    <option value="h5">h5</option>
+                    <option value="h6">h6</option>
+                    <option value="div">div</option>
                 </field>
             </fieldset>
-            <fieldset name="description">
-                <field name="horizontalSpacer" type="note" label="PLG_CONTENT_QLTABS_DESCRIPTION"/>
+            <fieldset name="assets" label="PLG_CONTENT_QLTABS_FIELDSET_ASSETS">
+                <field name="bootstrapJs" label="PLG_CONTENT_QLTABS_BOOTSTRAPJS_LABEL" description="PLG_CONTENT_QLTABS_BOOTSTRAPJS_DESC" type="radio" layout="joomla.form.field.radio.switcher" default="1">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="bootstrapCss" label="PLG_CONTENT_QLTABS_BOOTSTRAPCSS_LABEL" description="PLG_CONTENT_QLTABS_BOOTSTRAPCSS_DESC" type="radio" layout="joomla.form.field.radio.switcher" default="0">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
             </fieldset>
-            <fieldset name="horizontal">
-                <field name="horizontalSpacer" type="note" label="PLG_CONTENT_QLTABS_HORIZONTAL_DESCRIPTION"/>
-                <field name="displayEffect" type="list"
-                       default="plop"
-                       label="PLG_CONTENT_QLTABS_EFFECT_LABEL"
-                       description="PLG_CONTENT_QLTABS_EFFECT_DESC"
-                        >
-                    <option value="plop">PLG_CONTENT_QLTABS_PLOP</option>
-                    <option value="fadein">PLG_CONTENT_QLTABS_FADEIN</option>
-                    <option value="slidedown">PLG_CONTENT_QLTABS_SLIDEDOWN</option>
-                </field>
-                <field name="style" type="radio"
-                       class="btn-group"
-                       default="0"
-                       description="PLG_CONTENT_QLTABS_STYLE_DESC"
-                       label="PLG_CONTENT_QLTABS_STYLE_LABEL"
-                        >
-                    <option value="1">JYES</option>
+            <fieldset name="styles" label="PLG_CONTENT_QLTABS_FIELDSET_STYLES">
+                <field name="useStyles" label="PLG_CONTENT_QLTABS_USESTYLES_LABEL" description="PLG_CONTENT_QLTABS_USESTYLES_DESC" type="radio" layout="joomla.form.field.radio.switcher" default="0">
                     <option value="0">JNO</option>
-                </field>
-                <field name="fontcolor" type="color"
-                       default="#666666"
-                       description="PLG_CONTENT_QLTABS_FONTCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_FONTCOLOR_LABEL"
-                />
-                <field name="backgroundcolor" type="color"
-                       default="#ffffff"
-                       description="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_LABEL"
-                />
-                <field name="bordercolor" type="color"
-                       default="#cdcdcd"
-                       description="PLG_CONTENT_QLTABS_BORDERCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_BORDERCOLOR_LABEL"
-                />
-                <field name="borderwidth" type="integer"
-                       default="1"
-                       first="0"
-                       last="20"
-                       step="1"
-                       description="PLG_CONTENT_QLTABS_BORDERWIDTH_DESC"
-                       label="PLG_CONTENT_QLTABS_BORDERWIDTH_LABEL"
-                />
-                <field name="bordertype" type="list"
-                       default="1"
-                       description="PLG_CONTENT_QLTABS_BORDERTYPE_DESC"
-                       label="PLG_CONTENT_QLTABS_BORDERTYPE_LABEL"
-                >
-                    <option value="solid">PLG_CONTENT_QLTABS_BORDERTYPE_SOLID</option>
-                    <option value="dotted">PLG_CONTENT_QLTABS_BORDERTYPE_DOTTED</option>
-                    <option value="dashed">PLG_CONTENT_QLTABS_BORDERTYPE_DASHED</option>
-                </field>
-                <field name="backgroundopacity" type="integer"
-                       default="100"
-                       step="1"
-                       first="0"
-                       last="100"
-                       description="PLG_CONTENT_QLTABS_BACKGROUNDOPACITY_DESC"
-                       label="PLG_CONTENT_QLTABS_BACKGROUNDOPACITY_LABEL"
-                />
-                <field name="horizontalSpacerActive" type="spacer" label="PLG_CONTENT_QLTABS_ACTIVE"/>
-                <field name="fontcolorButton" type="color"
-                       default="#0a58ca"
-                       description="PLG_CONTENT_QLTABS_FONTCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_FONTCOLOR_LABEL"
-                />
-                <field name="horizontalSpacerInactive" type="spacer" label="PLG_CONTENT_QLTABS_INACTIVE" />
-                <field name="inactivefontcolor" type="color"
-                       default="#666666"
-                       description="PLG_CONTENT_QLTABS_FONTCOLORINACTIVE_DESC"
-                       label="PLG_CONTENT_QLTABS_FONTCOLORINACTIVE_LABEL"
-                />
-                <field name="inactivebackgroundcolor" type="color"
-                       default="#e7e7e7"
-                       description="PLG_CONTENT_QLTABS_BACKGROUNDCOLORINACTIVE_DESC"
-                       label="PLG_CONTENT_QLTABS_BACKGROUNDCOLORINACTIVE_LABEL"
-                        />
-                <field name="spacerFocus" type="spacer" label="PLG_CONTENT_QLTABS_BUTTONFOCUS" />
-                <field name="backgroundcolorFocusButton" type="color"
-                       default="#ffbf00"
-                       description="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_LABEL"
-                />
-            </fieldset>
-            <fieldset name="vertical">
-                <field name="verticalSpacer" type="note" label="PLG_CONTENT_QLTABS_VERTICAL_DESCRIPTION"/>
-                <field name="verticalDisplayEffect" type="list"
-                       default="plop"
-                       label="PLG_CONTENT_QLTABS_EFFECT_LABEL"
-                       description="PLG_CONTENT_QLTABS_EFFECT_DESC"
-                        >
-                    <option value="plop">PLG_CONTENT_QLTABS_PLOP</option>
-                    <option value="fadein">PLG_CONTENT_QLTABS_FADEIN</option>
-                    <option value="slidedown">PLG_CONTENT_QLTABS_SLIDEDOWN</option>
-                </field>
-                <field name="verticalFontcolor" type="color"
-                       default="#666666"
-                       description="PLG_CONTENT_QLTABS_FONTCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_FONTCOLOR_LABEL"
-                />
-                <field name="verticalWidthbuttons" type="integer"
-                       default="25"
-                       label="PLG_CONTENT_QLTABS_WIDTHBUTTONS_LABEL"
-                       description="PLG_CONTENT_QLTABS_WIDTHBUTTONS_DESC"
-                       first="1"
-                       step="1"
-                       last="100"
-                        >
-                </field>
-                <field name="verticalStyle" type="radio"
-                       class="btn-group"
-                       default="0"
-                       description="PLG_CONTENT_QLTABS_STYLE_DESC"
-                       label="PLG_CONTENT_QLTABS_STYLE_LABEL"
-                        >
                     <option value="1">JYES</option>
-                    <option value="0">JNO</option>
                 </field>
-                <field name="verticalBackgroundcolor" type="color"
-                       default="#ffffff"
-                       description="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_LABEL"
-                />
-                <field name="verticalBackgroundopacity" type="integer"
-                       default="100"
-                       step="1"
-                       first="0"
-                       last="100"
-                       description="PLG_CONTENT_QLTABS_BACKGROUNDOPACITY_DESC"
-                       label="PLG_CONTENT_QLTABS_BACKGROUNDOPACITY_LABEL"
-                />
-                <field name="verticalBordercolor" type="color"
-                       default="#cdcdcd"
-                       description="PLG_CONTENT_QLTABS_BORDERCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_BORDERCOLOR_LABEL"
-                />
-                <field name="verticalBorderwidth" type="integer"
-                       default="1"
-                       first="0"
-                       last="20"
-                       step="1"
-                       description="PLG_CONTENT_QLTABS_BORDERWIDTH_DESC"
-                       label="PLG_CONTENT_QLTABS_BORDERWIDTH_LABEL"
-                />
-                <field name="verticalBordertype" type="list"
-                       default="1"
-                       description="PLG_CONTENT_QLTABS_BORDERTYPE_DESC"
-                       label="PLG_CONTENT_QLTABS_BORDERTYPE_LABEL"
-                >
-                    <option value="solid">PLG_CONTENT_QLTABS_BORDERTYPE_SOLID</option>
-                    <option value="dotted">PLG_CONTENT_QLTABS_BORDERTYPE_DOTTED</option>
-                    <option value="dashed">PLG_CONTENT_QLTABS_BORDERTYPE_DASHED</option>
-                </field>
-                <field name="verticalSpacerActive" type="spacer" label="PLG_CONTENT_QLTABS_ACTIVE" />
-                <field name="verticalFontcolorButton" type="color"
-                       default="#0a58ca"
-                       description="PLG_CONTENT_QLTABS_FONTCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_FONTCOLOR_LABEL"
-                />
-                <field name="vertivalSpacerInactive" type="spacer" label="PLG_CONTENT_QLTABS_INACTIVE" />
-                <field name="verticalInactivefontcolor" type="color"
-                       default="#666666"
-                       description="PLG_CONTENT_QLTABS_FONTCOLORINACTIVE_DESC"
-                       label="PLG_CONTENT_QLTABS_FONTCOLORINACTIVE_LABEL"
-                />
-                <field name="verticalInactivebackgroundcolor" type="color"
-                       default="#e7e7e7"
-                       description="PLG_CONTENT_QLTABS_BACKGROUNDCOLORINACTIVE_DESC"
-                       label="PLG_CONTENT_QLTABS_BACKGROUNDCOLORINACTIVE_LABEL"
-                        />
-                <field name="verticalSpacerFocus" type="spacer" label="PLG_CONTENT_QLTABS_BUTTONFOCUS" />
-                <field name="verticalBackgroundcolorFocusButton" type="color"
-                       default="#ffbf00"
-                       description="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_LABEL"
-                />
-            </fieldset>
-            <fieldset name="accordeon">
-                <field name="accordeonSpacer" type="note" label="PLG_CONTENT_QLTABS_ACCORDEON_DESCRIPTION"/>
-                <field name="accordeonSingleton" type="radio"
-                       class="btn-group"
-                       default="0"
-                       description="PLG_CONTENT_QLTABS_ACCORDEONSINGLETON_DESC"
-                       label="PLG_CONTENT_QLTABS_ACCORDEONSINGLETON_LABEL"
-                >
-                    <option value="1">JYES</option>
-                    <option value="0">JNO</option>
-                </field>
-                <field name="accordeonStyle" type="radio"
-                       class="btn-group"
-                       default="0"
-                       description="PLG_CONTENT_QLTABS_STYLE_DESC"
-                       label="PLG_CONTENT_QLTABS_STYLE_LABEL"
-                >
-                    <option value="1">JYES</option>
-                    <option value="0">JNO</option>
-                </field>
-                <field name="accordeonBackgroundcolor" type="color"
-                       default="#ffffff"
-                       description="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_LABEL"
-                />
-                <field name="accordeonBordercolor" type="color"
-                       default="#cdcdcd"
-                       description="PLG_CONTENT_QLTABS_BORDERCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_BORDERCOLOR_LABEL"
-                />
-                <field name="accordeonBorderwidth" type="integer"
-                       default="1"
-                       first="0"
-                       last="20"
-                       step="1"
-                       description="PLG_CONTENT_QLTABS_BORDERWIDTH_DESC"
-                       label="PLG_CONTENT_QLTABS_BORDERWIDTH_LABEL"
-                />
-                <field name="accordeonBordertype" type="list"
-                       default="1"
-                       description="PLG_CONTENT_QLTABS_BORDERTYPE_DESC"
-                       label="PLG_CONTENT_QLTABS_BORDERTYPE_LABEL"
-                >
-                    <option value="solid">PLG_CONTENT_QLTABS_BORDERTYPE_SOLID</option>
-                    <option value="dotted">PLG_CONTENT_QLTABS_BORDERTYPE_DOTTED</option>
-                    <option value="dashed">PLG_CONTENT_QLTABS_BORDERTYPE_DASHED</option>
-                </field>
-                <field name="accordeonFontcolor" type="color"
-                       default="#666666"
-                       description="PLG_CONTENT_QLTABS_FONTCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_FONTCOLOR_LABEL"
-                />
-                <field name="accordeonContentBordercolor" type="color"
-                       default="#cdcdcd"
-                       description="PLG_CONTENT_QLTABS_BORDERCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_BORDERCOLOR_LABEL"
-                />
-                <field name="accordeonContentBorderwidth" type="integer"
-                       default="1"
-                       first="0"
-                       last="20"
-                       step="1"
-                       description="PLG_CONTENT_QLTABS_BORDERWIDTH_DESC"
-                       label="PLG_CONTENT_QLTABS_BORDERWIDTH_LABEL"
-                />
-                <field name="accordeonContentBordertype" type="list"
-                       default="1"
-                       description="PLG_CONTENT_QLTABS_BORDERTYPE_DESC"
-                       label="PLG_CONTENT_QLTABS_BORDERTYPE_LABEL"
-                >
-                    <option value="solid">PLG_CONTENT_QLTABS_BORDERTYPE_SOLID</option>
-                    <option value="dotted">PLG_CONTENT_QLTABS_BORDERTYPE_DOTTED</option>
-                    <option value="dashed">PLG_CONTENT_QLTABS_BORDERTYPE_DASHED</option>
-                </field>
-                <field name="accordeonContentBackgroundcolor" type="color"
-                       default="#e7e7e7"
-                       description="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_CONTENT_DESC"
-                       label="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_CONTENT_LABEL"
-                />
-                <field name="accordeonContentFontcolor" type="color"
-                       default="#666666"
-                       description="PLG_CONTENT_QLTABS_FONTCOLOR_CONTENT_DESC"
-                       label="PLG_CONTENT_QLTABS_FONTCOLOR_CONTENT_LABEL"
-                />
-                <field name="accordeonSpacerActive" type="spacer" label="PLG_CONTENT_QLTABS_ACTIVE" />
-                <field name="accordeonFontcolorButton" type="color"
-                       default="#0a58ca"
-                       description="PLG_CONTENT_QLTABS_FONTCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_FONTCOLOR_LABEL"
-                />
-                <field name="accordeonSpacerInactive" type="spacer" label="PLG_CONTENT_QLTABS_INACTIVE" />
-                <field name="accordeonFontcolorInactiveButton" type="color"
-                       default="#0a58ca"
-                       description="PLG_CONTENT_QLTABS_FONTCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_FONTCOLOR_LABEL"
-                />
-                <field name="accordeonSpacerFocus" type="spacer" label="PLG_CONTENT_QLTABS_BUTTONFOCUS" />
-                <field name="accordeonBackgroundcolorFocusButton" type="color"
-                       default="#ffbf00"
-                       description="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_DESC"
-                       label="PLG_CONTENT_QLTABS_BACKGROUNDCOLOR_LABEL"
-                />
+                <field name="linkColor" label="PLG_CONTENT_QLTABS_LINKCOLOR_LABEL" description="PLG_CONTENT_QLTABS_LINKCOLOR_DESC" type="color" default="" showon="useStyles:1"/>
+                <field name="activeColor" label="PLG_CONTENT_QLTABS_ACTIVECOLOR_LABEL" description="PLG_CONTENT_QLTABS_ACTIVECOLOR_DESC" type="color" default="" showon="useStyles:1"/>
+                <field name="activeBackground" label="PLG_CONTENT_QLTABS_ACTIVEBACKGROUND_LABEL" description="PLG_CONTENT_QLTABS_ACTIVEBACKGROUND_DESC" type="color" default="" showon="useStyles:1"/>
+                <field name="borderColor" label="PLG_CONTENT_QLTABS_BORDERCOLOR_LABEL" description="PLG_CONTENT_QLTABS_BORDERCOLOR_DESC" type="color" default="" showon="useStyles:1"/>
             </fieldset>
         </fields>
     </config>

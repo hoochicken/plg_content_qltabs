@@ -1,0 +1,62 @@
+/**
+ * @package        plg_content_qltabs
+ * @copyright      Copyright (C) 2026 ql.de All rights reserved.
+ * @license        GNU General Public License version 2 or later; see LICENSE.txt
+ *
+ * Small additions to Bootstrap 5.3 – the components themselves (nav, tab-content, accordion) come from Bootstrap.
+ */
+
+.qltabs {
+    margin-block: 1rem;
+}
+
+/* nav-tabs: frame the content so it belongs to the active tab */
+.qltabs-nav-tabs > .tab-content {
+    padding: 1rem;
+    border: var(--bs-border-width, 1px) solid var(--qltabs-border-color, var(--bs-border-color, #dee2e6));
+    border-top: 0;
+    border-radius: 0 0 var(--bs-border-radius, .375rem) var(--bs-border-radius, .375rem);
+}
+
+.qltabs-nav-pills > .tab-content,
+.qltabs-nav-underline > .tab-content {
+    padding-block: 1rem;
+}
+
+/* vertical: nav on the left (width via --qltabs-nav-width), stacked on small screens */
+.qltabs-vertical > .qltabs-nav {
+    margin-bottom: 1rem;
+}
+
+.qltabs-vertical > .tab-content {
+    padding-top: 0;
+}
+
+@media (min-width: 768px) {
+    .qltabs-vertical > .qltabs-nav {
+        flex: 0 0 var(--qltabs-nav-width, 25%);
+        max-width: var(--qltabs-nav-width, 25%);
+        margin: 0 1rem 0 0;
+    }
+
+    .qltabs-vertical > .tab-content {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+}
+
+.qltabs-vertical > .qltabs-nav > .nav-link {
+    text-align: start;
+}
+
+/* no extra space after the last paragraph of a pane */
+.qltabs .tab-pane > :last-child,
+.qltabs .accordion-body > :last-child {
+    margin-bottom: 0;
+}
+
+/* headings around the accordion buttons keep the size of the button */
+.qltabs-accordion .accordion-header {
+    margin: 0;
+    font-size: inherit;
+}

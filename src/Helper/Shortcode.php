@@ -10,10 +10,11 @@
 namespace Hoochicken\Plugin\Content\Qltabs\Helper;
 
 /**
- * {qltabs ...}{qltab title="One"}...{qltab title="Two"}...{/qltabs} => Bootstrap 5 tabs / accordion.
+ * {qltabs ...}{qltab title="One"}...{qltab title="Two"}...{/qltabs} => Bootstrap 5 tabs / accordion / buttons.
+ * Short form of a single button: {qlbutton label="..."}...{/qlbutton}.
  *
  * Pure PHP (no Joomla dependency): parsing, paragraph repair and the data for the layouts.
- * The HTML itself comes from the layout files (tmpl/tabs.php, tmpl/accordion.php),
+ * The HTML itself comes from the layout files (tmpl/tabs.php, tmpl/accordion.php, tmpl/button.php),
  * resolved by the layout resolver so that templates can override them.
  */
 final class Shortcode
@@ -21,7 +22,12 @@ final class Shortcode
     public const TYPE_HORIZONTAL = 'horizontal';
     public const TYPE_VERTICAL = 'vertical';
     public const TYPE_ACCORDION = 'accordion';
-    public const TYPES = [self::TYPE_HORIZONTAL, self::TYPE_VERTICAL, self::TYPE_ACCORDION];
+    /** a button per {qltab}, its text is shown below when clicked (Bootstrap collapse) */
+    public const TYPE_BUTTON = 'button';
+    public const TYPES = [self::TYPE_HORIZONTAL, self::TYPE_VERTICAL, self::TYPE_ACCORDION, self::TYPE_BUTTON];
+
+    /** Bootstrap button variants: btn-primary, btn-outline-primary, ..., btn-link */
+    private const BUTTON_STYLE = '/^(?:(?:outline-)?(?:primary|secondary|success|danger|warning|info|light|dark)|link)$/';
 
     public const NAV_STYLES = ['tabs', 'pills', 'underline'];
     public const HEADINGS = ['h2', 'h3', 'h4', 'h5', 'h6', 'div'];
@@ -31,6 +37,9 @@ final class Shortcode
 
     /** optional <p> before the start tag and </p> after the end tag belong to the block */
     private const BLOCK = '~(<p(?:\s[^>]*)?>\s*)?\{qltabs((?:\s[^}]*)?)\}(.*?)\{/qltabs\}(\s*</p>)?~is';
+
+    /** short form {qlbutton label="..."}...{/qlbutton} = {qltabs type="button"}{qltab title="..."}...{/qltabs} */
+    private const BUTTON = '~\{qlbutton((?:\s[^}]*)?)\}(.*?)\{/qlbutton\}~is';
 
     /** {qltab title="..."} – the group always captures (maybe empty), preg_split relies on that */
     private const TAB = '~\{qltab((?:\s[^}]*)?)\}~i';
@@ -52,6 +61,7 @@ final class Shortcode
     private string $navStyle;
     private int $width;
     private string $heading;
+    private string $buttonStyle;
 
     /**
      * @param ?\Closure(string): string $layoutResolver layout name => file path
@@ -65,17 +75,46 @@ final class Shortcode
         private readonly bool $openFirst = false,
         string $heading = 'h3',
         ?\Closure $layoutResolver = null,
+        string $buttonStyle = 'primary',
     ) {
         $this->defaultType = self::normalizeType($defaultType) ?? self::TYPE_HORIZONTAL;
         $this->navStyle = \in_array($navStyle, self::NAV_STYLES, true) ? $navStyle : 'tabs';
         $this->width = self::clampWidth($width);
         $this->heading = \in_array($heading, self::HEADINGS, true) ? $heading : 'h3';
+        $this->buttonStyle = self::isButtonStyle($buttonStyle) ? $buttonStyle : 'primary';
         $this->layoutResolver = $layoutResolver ?? static fn(string $layout): string => \dirname(__DIR__, 2) . '/tmpl/' . $layout . '.php';
     }
 
     public static function hasTags(string $text): bool
     {
-        return false !== stripos($text, '{qltabs') && false !== stripos($text, '{/qltabs}');
+        return (false !== stripos($text, '{qltabs') && false !== stripos($text, '{/qltabs}'))
+            || (false !== stripos($text, '{qlbutton') && false !== stripos($text, '{/qlbutton}'));
+    }
+
+    /**
+     * Rewrites the short form {qlbutton label="X" btn="..."}text{/qlbutton} into
+     * {qltabs type="button" btn="..."}{qltab title="X"}text{/qltabs}, so it gets the same handling
+     * (paragraphs, ids, attributes). Values are re-quoted escaped; parseAttributes() decodes them again.
+     */
+    public static function expandButtons(string $text): string
+    {
+        if (false === stripos($text, '{qlbutton')) {
+            return $text;
+        }
+
+        $quote = static fn(string $value): string => '"' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '"';
+
+        return (string) preg_replace_callback(self::BUTTON, static function (array $match) use ($quote): string {
+            $attributes = self::parseAttributes($match[1]);
+            $label = $attributes['label'] ?? $attributes['title'] ?? '';
+            unset($attributes['label'], $attributes['title'], $attributes['type']);
+
+            $block = ' type="button"';
+            foreach ($attributes as $key => $value) {
+                $block .= ' ' . $key . '=' . $quote($value);
+            }
+            return '{qltabs' . $block . '}{qltab title=' . $quote($label) . '}' . $match[2] . '{/qltabs}';
+        }, $text);
     }
 
     /** @return list<string> */
@@ -111,6 +150,7 @@ final class Shortcode
         if (!self::hasTags($text)) {
             return $text;
         }
+        $text = self::expandButtons($text);
 
         $result = preg_replace_callback(
             self::BLOCK,
@@ -187,6 +227,7 @@ final class Shortcode
         }
 
         $heading = strtolower($attributes['heading'] ?? $this->heading);
+        $button = strtolower($attributes['btn'] ?? $this->buttonStyle);
 
         $style = trim($attributes['style'] ?? '');
         if (self::TYPE_VERTICAL === $type) {
@@ -204,6 +245,7 @@ final class Shortcode
             'fade' => $this->resolveFade($attributes, $class),
             'singleton' => self::bool($attributes['singleton'] ?? null, $this->singleton),
             'heading' => \in_array($heading, self::HEADINGS, true) ? $heading : $this->heading,
+            'button' => self::isButtonStyle($button) ? $button : $this->buttonStyle,
             'open' => $this->resolveOpen($attributes, $type, \count($tabs)),
             'tabs' => $tabs,
             'openAtEnd' => $open,
@@ -215,7 +257,11 @@ final class Shortcode
      */
     private function renderBlock(array $block): string
     {
-        $layout = self::TYPE_ACCORDION === $block['type'] ? 'accordion' : 'tabs';
+        $layout = match ($block['type']) {
+            self::TYPE_ACCORDION => 'accordion',
+            self::TYPE_BUTTON => 'button',
+            default => 'tabs',
+        };
         $file = ($this->layoutResolver)($layout);
 
         $render = static function (string $file, array $block): string {
@@ -330,19 +376,24 @@ final class Shortcode
         return $this->width;
     }
 
-    /** index (0-based) of the tab / accordion item open on load, -1 = none (accordion only) */
+    /** index (0-based) of the tab / item open on load, -1 = none (accordion and button only) */
     private function resolveOpen(array $attributes, string $type, int $count): int
     {
-        $accordion = self::TYPE_ACCORDION === $type;
+        // accordion and button can be all closed, tabs always show one pane
+        $accordion = \in_array($type, [self::TYPE_ACCORDION, self::TYPE_BUTTON], true);
         $open = $accordion ? ($this->openFirst ? 1 : 0) : 1;
         if (isset($attributes['open']) && is_numeric($attributes['open'])) {
             $open = (int) $attributes['open'];
         }
         if ($open < 1 || $open > $count) {
-            // tabs always show one pane
             return $accordion ? -1 : 0;
         }
         return $open - 1;
+    }
+
+    private static function isButtonStyle(string $style): bool
+    {
+        return 1 === preg_match(self::BUTTON_STYLE, $style);
     }
 
     private static function clampWidth(int $width): int

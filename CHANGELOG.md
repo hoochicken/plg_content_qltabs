@@ -21,10 +21,14 @@ Joomla 6 only (update server: target platform `6\..*`, PHP ≥ 8.3).
 - CSS / JS moved to `media/` (installed to `media/plg_content_qltabs/`).
 
 ### Added
+- New type `button`: `{qltabs type="button"}{qltab title="Some label"}Text to be shown{/qltabs}` shows a
+  Bootstrap button, a click shows / hides the text below it (`open`, `singleton` work as for the accordion;
+  button variant via option "Button style" or attribute `btn="outline-primary"`).
+- Short form for a single button: `{qlbutton label="Some label"}Text to be shown{/qlbutton}`.
 - Tag attributes `type`, `nav`, `fade`, `width`, `open`, `singleton`, `heading`; `{qltab}` takes an `id`.
 - Options: tab style, fade, accordion "first item open" and heading element, load Bootstrap JS / CSS.
 - Four optional colors (link, active, active background, border) set as Bootstrap CSS variables.
-- Layout overrides: `templates/<template>/html/plg_content_qltabs/tabs.php` / `accordion.php`.
+- Layout overrides: `templates/<template>/html/plg_content_qltabs/tabs.php` / `accordion.php` / `button.php`.
 - PHPUnit tests (shortcode parsing and markup, plugin events and assets, package consistency) and
   php-cs-fixer (PER-CS).
 

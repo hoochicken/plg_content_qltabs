@@ -68,6 +68,7 @@ final class PackageTest extends TestCase
         }
         $this->assertFileExists(self::ROOT . '/tmpl/tabs.php');
         $this->assertFileExists(self::ROOT . '/tmpl/accordion.php');
+        $this->assertFileExists(self::ROOT . '/tmpl/button.php');
     }
 
     public function testMediaIsInstalledWhereThePluginLoadsIt(): void
@@ -157,7 +158,8 @@ final class PackageTest extends TestCase
         $usage = self::ini($tag, 'plg_content_qltabs.ini')['PLG_CONTENT_QLTABS_USAGE_DESC'];
 
         $this->assertStringContainsString('{/qltabs}', $usage);
-        $this->assertStringEndsWith('</code>.', $usage);
+        $this->assertStringContainsString('{/qlbutton}', $usage);
+        $this->assertStringEndsWith('</code>).', $usage);
     }
 
     public function testParamDefaultsInCodeMatchManifest(): void

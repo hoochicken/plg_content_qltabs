@@ -55,6 +55,19 @@
     margin-bottom: 0;
 }
 
+/* button: the text opens below its button */
+.qltabs-button-item + .qltabs-button-item {
+    margin-top: .5rem;
+}
+
+.qltabs-button-body {
+    padding-top: .75rem;
+}
+
+.qltabs .qltabs-button-body > :last-child {
+    margin-bottom: 0;
+}
+
 /* headings around the accordion buttons keep the size of the button */
 .qltabs-accordion .accordion-header {
     margin: 0;

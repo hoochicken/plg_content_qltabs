@@ -21,7 +21,7 @@ use Joomla\Event\SubscriberInterface;
 
 /**
  * Content plugin "qltabs": {qltabs}{qltab title="One"}...{qltab title="Two"}...{/qltabs}
- * => Bootstrap 5 tabs (horizontal / vertical) or accordion.
+ * => Bootstrap 5 tabs (horizontal / vertical), accordion or buttons showing the text.
  */
 final class Qltabs extends CMSPlugin implements SubscriberInterface
 {
@@ -32,6 +32,7 @@ final class Qltabs extends CMSPlugin implements SubscriberInterface
         Shortcode::TYPE_HORIZONTAL => 'bootstrap.tab',
         Shortcode::TYPE_VERTICAL => 'bootstrap.tab',
         Shortcode::TYPE_ACCORDION => 'bootstrap.collapse',
+        Shortcode::TYPE_BUTTON => 'bootstrap.collapse',
     ];
 
     /** option => CSS custom properties of Bootstrap 5.3 it sets */
@@ -103,6 +104,7 @@ final class Qltabs extends CMSPlugin implements SubscriberInterface
             (bool) $this->params->get('accordionOpenFirst', 0),
             (string) $this->params->get('accordionHeading', 'h3'),
             fn(string $layout): string => $this->getLayoutPath($layout),
+            (string) $this->params->get('buttonStyle', 'primary'),
         );
     }
 

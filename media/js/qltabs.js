@@ -5,12 +5,12 @@
  *
  * Switching tabs / opening accordion items is done by Bootstrap (data-bs-toggle).
  * This script only adds deep links:
- *   #<pane-id>              opens that tab / accordion item (ids: "qltabs-1-2" or the tag's id)
+ *   #<pane-id>              opens that tab / accordion item / button text (ids: "qltabs-1-2" or the tag's id)
  *   #qltab=<id>,<id>        opens several (e.g. an outer and a nested tab)
  *   #<anchor-in-a-pane>     opens the tabs / items around the anchor and scrolls to it
  */
 
-const PANES = '.qltabs .tab-pane, .qltabs .accordion-collapse';
+const PANES = '.qltabs .tab-pane, .qltabs .accordion-collapse, .qltabs .qltabs-collapse';
 
 const toggleFor = (pane) => document.querySelector(`.qltabs [data-bs-target="#${CSS.escape(pane.id)}"]`);
 

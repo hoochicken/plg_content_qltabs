@@ -52,12 +52,12 @@ final class ShortcodeTest extends TestCase
         self::assertFalse($open, "unclosed <p> in:\n$html");
     }
 
-    /** @return list<string> inner HTML of the panes (tab-pane or accordion-body) */
+    /** @return list<string> inner HTML of the panes (tab-pane, accordion-body or button body) */
     private static function panes(string $html): array
     {
         $xpath = self::dom($html);
         $panes = [];
-        foreach ($xpath->query('//*[contains(@class,"tab-pane") or contains(@class,"accordion-body")]') as $node) {
+        foreach ($xpath->query('//*[contains(@class,"tab-pane") or contains(@class,"accordion-body") or contains(@class,"qltabs-button-body")]') as $node) {
             $inner = '';
             foreach ($node->childNodes as $child) {
                 $inner .= $node->ownerDocument->saveHTML($child);
@@ -120,6 +120,8 @@ final class ShortcodeTest extends TestCase
             'legacy class vertical' => ['{qltabs class="vertical qlwidth33"}', 'vertical', 'pills'],
             'legacy class accordeon' => ['{qltabs class="accordeon"}', 'accordion', 'tabs'],
             'type accordeon (old spelling)' => ['{qltabs type="accordeon"}', 'accordion', 'tabs'],
+            'type button' => ['{qltabs type="button"}', 'button', 'tabs'],
+            'class button is no type' => ['{qltabs class="button"}', 'horizontal', 'tabs'],
             'type wins over class' => ['{qltabs type="horizontal" class="vertical"}', 'horizontal', 'tabs'],
             'invalid type => default' => ['{qltabs type="carousel"}', 'horizontal', 'tabs'],
             'pills' => ['{qltabs nav="pills"}', 'horizontal', 'pills'],
@@ -239,6 +241,8 @@ final class ShortcodeTest extends TestCase
             'accordion default none' => [' type="accordion"', 'accordion', -1],
             'accordion open=3' => [' type="accordion" open="3"', 'accordion', 2],
             'accordion open=x' => [' type="accordion" open="x"', 'accordion', -1],
+            'button default none' => [' type="button"', 'button', -1],
+            'button open=2' => [' type="button" open="2"', 'button', 1],
         ];
     }
 
@@ -295,6 +299,125 @@ final class ShortcodeTest extends TestCase
 
         $block = (new Shortcode())->parseBlock(' type="accordion" heading="script"', '{qltab title="A"}a');
         $this->assertSame('h3', $block['heading'], 'only whitelisted elements');
+    }
+
+    public function testButtonMarkup(): void
+    {
+        $html = (new Shortcode())->render('<p>{qltabs type="button"}{qltab title="Some label"}Text to be shown{/qltabs}</p>');
+        $xpath = self::dom($html);
+
+        $root = $xpath->query('//div[@id="qltabs-1"]')->item(0);
+        $this->assertSame('qltabs qltabs-button', $root->getAttribute('class'));
+
+        $button = $xpath->query('//div[@class="qltabs-button-item"]/button')->item(0);
+        $this->assertSame('btn btn-primary collapsed', $button->getAttribute('class'));
+        $this->assertSame('collapse', $button->getAttribute('data-bs-toggle'));
+        $this->assertSame('#qltabs-1-1', $button->getAttribute('data-bs-target'));
+        $this->assertSame('false', $button->getAttribute('aria-expanded'));
+        $this->assertSame('Some label', $button->textContent);
+
+        $text = $xpath->query('//*[@id="qltabs-1-1"]')->item(0);
+        $this->assertSame('qltabs-collapse collapse', $text->getAttribute('class'), 'hidden until clicked');
+        $this->assertFalse($text->hasAttribute('data-bs-parent'));
+        $this->assertSame(['<p>Text to be shown</p>'], self::panes($html), 'the paragraph around the tags stays');
+        self::assertValidParagraphs($html);
+    }
+
+    public function testButtonOpenSingletonAndStyle(): void
+    {
+        $xpath = self::dom((new Shortcode())->render('{qltabs id="more" type="button" open="2" singleton="1" btn="outline-secondary"}{qltab title="A"}a{qltab title="B"}b{/qltabs}'));
+
+        $buttons = $xpath->query('//button');
+        $this->assertSame('btn btn-outline-secondary collapsed', $buttons->item(0)->getAttribute('class'));
+        $this->assertSame('btn btn-outline-secondary', $buttons->item(1)->getAttribute('class'));
+        $this->assertSame('true', $buttons->item(1)->getAttribute('aria-expanded'));
+        $this->assertSame('qltabs-collapse collapse show', $xpath->query('//*[@id="more-2"]')->item(0)->getAttribute('class'));
+        $this->assertSame('#more', $xpath->query('//*[@id="more-1"]')->item(0)->getAttribute('data-bs-parent'));
+    }
+
+    public function testQlbuttonShortFormIsTheSameAsTheLongForm(): void
+    {
+        $short = (new Shortcode())->render('{qlbutton label="Some label"}Text to be shown{/qlbutton}');
+        $long = (new Shortcode())->render('{qltabs type="button"}{qltab title="Some label"}Text to be shown{/qltabs}');
+
+        $this->assertSame($long, $short);
+        $this->assertStringContainsString('class="btn btn-primary collapsed"', $short);
+        $this->assertTrue(Shortcode::hasTags('{QLBUTTON label="x"}y{/qlbutton}'));
+        $this->assertFalse(Shortcode::hasTags('{qlbutton label="x"} without end'));
+    }
+
+    public function testQlbuttonAttributes(): void
+    {
+        $html = (new Shortcode())->render('{qlbutton label="More" id="more" btn="outline-dark" open="1" class="mt-3" style="max-width:30rem" type="vertical"}Text{/qlbutton}');
+        $xpath = self::dom($html);
+
+        $root = $xpath->query('//div[@id="more"]')->item(0);
+        $this->assertSame('qltabs qltabs-button mt-3', $root->getAttribute('class'), 'type cannot be changed');
+        $this->assertSame('max-width:30rem', $root->getAttribute('style'));
+        $this->assertSame('btn btn-outline-dark', $xpath->query('//button')->item(0)->getAttribute('class'));
+        $this->assertSame('qltabs-collapse collapse show', $xpath->query('//*[@id="more-1"]')->item(0)->getAttribute('class'));
+    }
+
+    public function testQlbuttonLabelVariants(): void
+    {
+        $this->assertSame(
+            '{qltabs type="button"}{qltab title="Say &quot;hi&quot; &amp; go"}x{/qltabs}',
+            Shortcode::expandButtons('{qlbutton label=\'Say "hi" & go\'}x{/qlbutton}')
+        );
+        $html = (new Shortcode())->render('{qlbutton label=\'Say "hi" & go\'}x{/qlbutton}{qlbutton title=&quot;Title alias&quot;}y{/qlbutton}{qlbutton}z{/qlbutton}');
+
+        $this->assertStringContainsString('>Say &quot;hi&quot; &amp; go</button>', $html);
+        $this->assertStringContainsString('>Title alias</button>', $html);
+        $this->assertStringContainsString('id="qltabs-3-1-tab"', $html, 'without label: still rendered');
+    }
+
+    public function testQlbuttonParagraphsAndNeighbours(): void
+    {
+        $html = (new Shortcode())->render(
+            '<p>{qlbutton label="A"}</p><p>Text A</p><p>{/qlbutton}</p><p>Between</p>'
+            . '<p>Intro {qlbutton label="B"}Text B{/qlbutton} outro</p>'
+            . '{qltabs}{qltab title="Tab"}t{/qltabs}'
+        );
+
+        self::assertValidParagraphs($html);
+        $this->assertSame(['<p>Text A</p>', '<p>Text B</p>', 't'], self::panes($html));
+        $this->assertStringContainsString('<p>Between</p>', $html);
+        $this->assertStringContainsString('<p>Intro </p>', $html);
+        $this->assertStringContainsString('<p> outro</p>', $html);
+        $this->assertStringContainsString('id="qltabs-3"', $html, 'counting continues across both syntaxes');
+        $this->assertStringNotContainsString('{', $html);
+    }
+
+    public function testQlbuttonIsStripped(): void
+    {
+        $text = (new Shortcode())->strip('<p>{qlbutton label="Label"}Text{/qlbutton}</p>');
+
+        $this->assertStringNotContainsString('{', $text);
+        $this->assertStringNotContainsString('<button', $text);
+        $this->assertStringContainsString('<p>Label</p>', $text);
+        $this->assertStringContainsString('<p>Text</p>', $text);
+    }
+
+    /** @return array<string, array{string, string, string}> option, attribute, expected */
+    public static function buttonStyles(): array
+    {
+        return [
+            'default' => ['primary', '', 'primary'],
+            'option' => ['dark', '', 'dark'],
+            'attribute' => ['primary', ' btn="link"', 'link'],
+            'attribute upper case' => ['primary', ' btn="Outline-Danger"', 'outline-danger'],
+            'invalid attribute => option' => ['success', ' btn="primary onclick"', 'success'],
+            'invalid option => primary' => ['x" onclick="y', '', 'primary'],
+            'outline-link is no variant' => ['primary', ' btn="outline-link"', 'primary'],
+        ];
+    }
+
+    #[DataProvider('buttonStyles')]
+    public function testButtonStyle(string $option, string $attribute, string $expected): void
+    {
+        $block = (new Shortcode(buttonStyle: $option))->parseBlock(' type="button"' . $attribute, '{qltab title="A"}a');
+
+        $this->assertSame($expected, $block['button']);
     }
 
     public function testIdsAreUniqueAcrossBlocksAndCalls(): void
@@ -455,12 +578,12 @@ final class ShortcodeTest extends TestCase
         });
 
         try {
-            $html = $shortcode->render(self::SIMPLE . '{qltabs type="accordion"}{qltab title="A"}a{/qltabs}');
+            $html = $shortcode->render(self::SIMPLE . '{qltabs type="accordion"}{qltab title="A"}a{/qltabs}{qltabs type="button"}{qltab title="B"}b{/qltabs}');
         } finally {
             unlink($file);
         }
 
-        $this->assertSame('custom:horizontal:2custom:accordion:1', $html);
-        $this->assertSame(['tabs', 'accordion'], $layouts);
+        $this->assertSame('custom:horizontal:2custom:accordion:1custom:button:1', $html);
+        $this->assertSame(['tabs', 'accordion', 'button'], $layouts);
     }
 }

@@ -37,6 +37,7 @@
                     <option value="horizontal">PLG_CONTENT_QLTABS_HORIZONTAL</option>
                     <option value="vertical">PLG_CONTENT_QLTABS_VERTICAL</option>
                     <option value="accordion">PLG_CONTENT_QLTABS_ACCORDION</option>
+                    <option value="button">PLG_CONTENT_QLTABS_BUTTON</option>
                 </field>
                 <field name="navStyle" label="PLG_CONTENT_QLTABS_NAVSTYLE_LABEL" description="PLG_CONTENT_QLTABS_NAVSTYLE_DESC" type="list" default="tabs" validate="options">
                     <option value="tabs">PLG_CONTENT_QLTABS_NAVSTYLE_TABS</option>
@@ -49,6 +50,7 @@
                 </field>
                 <field name="verticalWidthbuttons" label="PLG_CONTENT_QLTABS_WIDTHBUTTONS_LABEL" description="PLG_CONTENT_QLTABS_WIDTHBUTTONS_DESC" type="number" default="25" min="10" max="75" step="1" filter="integer"/>
                 <field type="spacer" name="spacerAccordion" label="PLG_CONTENT_QLTABS_SPACER_ACCORDION"/>
+                <field type="spacer" name="spacerAccordionButton" label="PLG_CONTENT_QLTABS_SPACER_ACCORDION_BUTTON_DESC"/>
                 <field name="accordeonSingleton" label="PLG_CONTENT_QLTABS_ACCORDIONSINGLETON_LABEL" description="PLG_CONTENT_QLTABS_ACCORDIONSINGLETON_DESC" type="radio" layout="joomla.form.field.radio.switcher" default="0">
                     <option value="0">JNO</option>
                     <option value="1">JYES</option>
@@ -64,6 +66,21 @@
                     <option value="h5">h5</option>
                     <option value="h6">h6</option>
                     <option value="div">div</option>
+                </field>
+                <field type="spacer" name="spacerButton" label="PLG_CONTENT_QLTABS_SPACER_BUTTON"/>
+                <field name="buttonStyle" label="PLG_CONTENT_QLTABS_BUTTONSTYLE_LABEL" description="PLG_CONTENT_QLTABS_BUTTONSTYLE_DESC" type="list" default="primary" validate="options">
+                    <option value="primary">primary</option>
+                    <option value="secondary">secondary</option>
+                    <option value="success">success</option>
+                    <option value="info">info</option>
+                    <option value="warning">warning</option>
+                    <option value="danger">danger</option>
+                    <option value="light">light</option>
+                    <option value="dark">dark</option>
+                    <option value="outline-primary">outline-primary</option>
+                    <option value="outline-secondary">outline-secondary</option>
+                    <option value="outline-dark">outline-dark</option>
+                    <option value="link">link</option>
                 </field>
             </fieldset>
             <fieldset name="assets" label="PLG_CONTENT_QLTABS_FIELDSET_ASSETS">

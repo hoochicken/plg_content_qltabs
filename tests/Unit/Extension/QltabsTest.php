@@ -117,6 +117,24 @@ final class QltabsTest extends TestCase
         $this->assertNotContains('useScript:bootstrap.tab', $this->assetMethods());
     }
 
+    public function testButtonLoadsCollapseAndUsesButtonStyle(): void
+    {
+        $item = $this->prepare($this->plugin(['buttonStyle' => 'outline-dark']), '{qltabs type="button"}{qltab title="Some label"}Text to be shown{/qltabs}');
+
+        $this->assertStringContainsString('class="btn btn-outline-dark collapsed"', $item->text);
+        $this->assertContains('useScript:bootstrap.collapse', $this->assetMethods());
+        $this->assertNotContains('useScript:bootstrap.tab', $this->assetMethods());
+    }
+
+    public function testQlbuttonShortForm(): void
+    {
+        $item = $this->prepare($this->plugin(), '<p>{qlbutton label="this is a label"} {/qlbutton}</p>');
+
+        $this->assertStringContainsString('>this is a label</button>', $item->text);
+        $this->assertStringNotContainsString('{qlbutton', $item->text);
+        $this->assertContains('useScript:bootstrap.collapse', $this->assetMethods());
+    }
+
     public function testAssetsAreAddedOncePerRequestAndPerType(): void
     {
         $plugin = $this->plugin();
@@ -124,6 +142,7 @@ final class QltabsTest extends TestCase
         $this->prepare($plugin, self::TABS);
         $this->prepare($plugin, self::ACCORDION);
         $this->prepare($plugin, self::ACCORDION);
+        $this->prepare($plugin, '{qltabs type="button"}{qltab title="B"}b{/qltabs}');
 
         $this->assertSame([
             'registerAndUseStyle:plg_content_qltabs',

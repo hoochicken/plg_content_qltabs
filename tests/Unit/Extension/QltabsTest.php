@@ -284,7 +284,8 @@ final class QltabsTest extends TestCase
 
         $plugin = $this->plugin();
         $this->assertSame($dir . '/tabs.php', $plugin->getLayoutPath('tabs'));
-        $this->assertStringEndsWith('/qltabs/tmpl/accordion.php', $plugin->getLayoutPath('accordion'), 'no override => plugin layout');
+        // independent of the folder name (plugins/content/qltabs on a site, plg_content_qltabs as a repo)
+        $this->assertSame(\dirname(__DIR__, 3) . '/tmpl/accordion.php', $plugin->getLayoutPath('accordion'), 'no override => plugin layout');
         $this->assertFileExists($plugin->getLayoutPath('accordion'));
 
         $this->assertSame('override:qltabs-1', $this->prepare($plugin, self::TABS)->text);

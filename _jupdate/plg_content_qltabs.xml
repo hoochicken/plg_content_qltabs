@@ -5,11 +5,11 @@
 		<type>plugin</type>
 		<folder>content</folder>
 		<element>qltabs</element>
-		<version>5.0.0</version>
+		<version>5.1.0</version>
 		<description>qltabs - Bootstrap 5 tabs and accordions in articles</description>
 		<infourl title="ql.de - Blackforest Software">https://ql.de</infourl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/hoochicken/plg_content_qltabs/archive/refs/tags/v5.0.0.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/hoochicken/plg_content_qltabs/archive/refs/tags/v5.1.0.zip</downloadurl>
 		</downloads>
 		<tags>
 			<tag>stable</tag>

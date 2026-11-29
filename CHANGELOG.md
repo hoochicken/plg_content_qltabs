@@ -2,7 +2,10 @@
 
 All notable changes to plg_content_qltabs. Versions follow [semver](https://semver.org/).
 
-## [5.0.0] - 2026-11-28
+## [5.1.0] - 2026-11-29
+
+First release of the Joomla 6 version. The tag `v5.0.0` was set on the 4.4.5 code by mistake and
+stays as it is; use 5.1.0. Contents of the Joomla 6 version:
 
 Joomla 6 only (update server: target platform `6\..*`, PHP ≥ 8.3).
 
